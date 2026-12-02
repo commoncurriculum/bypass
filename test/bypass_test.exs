@@ -455,6 +455,7 @@ defmodule BypassTest do
 
     capture_log(fn ->
       assert {:ok, 200, ""} = request(bypass.port, path, "GET")
+      assert {:ok, 200, ""} = request(bypass.port, "/files//output=format:jpg,quality:60/a*b", "GET")
     end)
   end
 

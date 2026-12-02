@@ -297,8 +297,9 @@ defmodule Bypass.Instance do
   end
 
   defp route_info(method, path, %{expectations: expectations} = _state) do
-    # A request path is plain text: ":" and "*" in it are not route parameters.
-    segments = String.split(path, "/", trim: true)
+    # A request path is plain text: ":" and "*" in it are not route parameters. Empty segments are
+    # dropped, as Plug.Router.Utils.split/1 does.
+    segments = for segment <- String.split(path, "/"), segment != "", do: segment
 
     route =
       expectations
