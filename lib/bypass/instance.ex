@@ -297,7 +297,8 @@ defmodule Bypass.Instance do
   end
 
   defp route_info(method, path, %{expectations: expectations} = _state) do
-    segments = build_path_match(path) |> elem(1)
+    # A request path is plain text: ":" and "*" in it are not route parameters.
+    segments = String.split(path, "/", trim: true)
 
     route =
       expectations

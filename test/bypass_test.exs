@@ -444,6 +444,20 @@ defmodule BypassTest do
     end)
   end
 
+  test "Bypass.stub/4 matches request paths whose segments contain ':' or '*' as plain text" do
+    bypass = Bypass.open()
+    path = "/files/output=format:jpg,quality:60/a*b"
+
+    Bypass.stub(bypass, "GET", "/files/:tasks/:handle", fn conn ->
+      assert conn.params == %{"tasks" => "output=format:jpg,quality:60", "handle" => "a*b"}
+      Plug.Conn.send_resp(conn, 200, "")
+    end)
+
+    capture_log(fn ->
+      assert {:ok, 200, ""} = request(bypass.port, path, "GET")
+    end)
+  end
+
   test "All routes to a Bypass.expect/4 call must be called" do
     :expect |> all_routes_must_be_called
   end
