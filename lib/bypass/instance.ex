@@ -4,7 +4,7 @@ defmodule Bypass.Instance do
   use GenServer, restart: :transient
 
   import Bypass.Utils
-  import Plug.Router.Utils, only: [build_path_match: 1, split: 1]
+  import Plug.Router.Utils, only: [build_path_match: 1]
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, [opts])
@@ -297,7 +297,9 @@ defmodule Bypass.Instance do
   end
 
   defp route_info(method, path, %{expectations: expectations} = _state) do
-    segments = path |> split
+    # A request path is plain text: ":" and "*" in it are not route parameters. Empty segments are
+    # dropped, as Plug.Router.Utils.split/1 does.
+    segments = for segment <- String.split(path, "/"), segment != "", do: segment
 
     route =
       expectations
